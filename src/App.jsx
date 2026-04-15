@@ -3,10 +3,9 @@ import './App.css'
 function App() {
 
   return (
-    <>
-      Hi there!
-      Start building your notetaking app here.
-    </>
+    <h1 className="text-3xl font-bold text-red-500">
+      Hello Tailwind
+    </h1>
   )
 }
 
