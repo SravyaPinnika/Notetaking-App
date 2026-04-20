@@ -1,24 +1,234 @@
 import { useState } from "react";
+import {
+  Bold,
+  Italic,
+  Underline,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Type,
+  X,
+} from "lucide-react";
 
-export default function NoteInput() {
+export default function NoteInput({
+  onSubmit,
+  selectedCategory,
+  selectedPriority,
+}) {
   const [active, setActive] = useState(false);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [category, setCategory] = useState(selectedCategory || "personal");
+  const [priority, setPriority] = useState(selectedPriority || "moderate");
+  const [isBold, setIsBold] = useState(false);
+  const [isItalic, setIsItalic] = useState(false);
+  const [isUnderline, setIsUnderline] = useState(false);
+  const [fontSize, setFontSize] = useState("sm");
+  const [alignment, setAlignment] = useState("left");
+
+  const categories = [
+    { id: "personal", label: "Personal" },
+    { id: "work", label: "Work" },
+    { id: "house", label: "House" },
+    { id: "financial", label: "Financial" },
+  ];
+
+  const priorities = [
+    { id: "high", label: "High", color: "#9B8EC7" },
+    { id: "moderate", label: "Moderate", color: "#B4D3D9" },
+    { id: "low", label: "Low", color: "#E6A96B" },
+  ];
+
+  const fontSizes = [
+    { id: "sm", label: "S" },
+    { id: "base", label: "M" },
+    { id: "lg", label: "L" },
+  ];
+
+  const handleSubmit = () => {
+    if (title.trim() || content.trim()) {
+      onSubmit?.({
+        title: title.trim() || "Untitled",
+        content: content.trim(),
+        category,
+        priority,
+      });
+      setTitle("");
+      setContent("");
+      setActive(false);
+      setCategory(selectedCategory || "personal");
+      setPriority(selectedPriority || "moderate");
+      setIsBold(false);
+      setIsItalic(false);
+      setIsUnderline(false);
+      setFontSize("sm");
+      setAlignment("left");
+    }
+  };
 
   return (
-    <div
-      onClick={() => setActive(true)}
-      className="bg-surface-soft border border-border rounded-xl p-3"
-    >
-      <input
-        placeholder="Write a thought..."
-        className="w-full bg-transparent outline-none"
-      />
+    <div className="bg-white border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+      {/* Main Input */}
+      <div
+        className="p-4 cursor-text"
+        onClick={() => setActive(true)}
+      >
+        <input
+          placeholder="Write a quick thought..."
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onFocus={() => setActive(true)}
+          className="w-full bg-transparent outline-none font-semibold text-sm placeholder-text-sub"
+        />
+        {active && (
+          <textarea
+            placeholder="Add more details here..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            className="w-full bg-transparent outline-none text-sm mt-2 resize-none h-20 placeholder-text-sub"
+          />
+        )}
+      </div>
 
+      {/* Toolbar */}
       {active && (
-        <div className="mt-3 flex justify-between text-sm text-text-sub">
-          <div>B I U • Align • Size</div>
-          <button className="bg-primary text-white px-3 py-1 rounded-lg">
-            Add
-          </button>
+        <div className="border-t border-border bg-surface-soft px-4 py-3 space-y-3">
+          {/* Text Formatting */}
+          <div className="flex items-center gap-2">
+            <div className="flex gap-1 bg-white border border-border rounded-lg p-1">
+              <button
+                onClick={() => setIsBold(!isBold)}
+                className={`p-2 rounded transition-colors ${
+                  isBold ? "bg-primary text-white" : "hover:bg-surface-soft"
+                }`}
+                title="Bold"
+              >
+                <Bold className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setIsItalic(!isItalic)}
+                className={`p-2 rounded transition-colors ${
+                  isItalic ? "bg-primary text-white" : "hover:bg-surface-soft"
+                }`}
+                title="Italic"
+              >
+                <Italic className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setIsUnderline(!isUnderline)}
+                className={`p-2 rounded transition-colors ${
+                  isUnderline ? "bg-primary text-white" : "hover:bg-surface-soft"
+                }`}
+                title="Underline"
+              >
+                <Underline className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Font Size */}
+            <div className="flex gap-1 bg-white border border-border rounded-lg p-1 ml-2">
+              {fontSizes.map(({ id, label }) => (
+                <button
+                  key={id}
+                  onClick={() => setFontSize(id)}
+                  className={`px-3 py-2 rounded transition-colors text-xs font-semibold ${
+                    fontSize === id
+                      ? "bg-primary text-white"
+                      : "hover:bg-surface-soft"
+                  }`}
+                  title={`Font size ${label}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Alignment */}
+            <div className="flex gap-1 bg-white border border-border rounded-lg p-1 ml-2">
+              <button
+                onClick={() => setAlignment("left")}
+                className={`p-2 rounded transition-colors ${
+                  alignment === "left"
+                    ? "bg-primary text-white"
+                    : "hover:bg-surface-soft"
+                }`}
+                title="Align left"
+              >
+                <AlignLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setAlignment("center")}
+                className={`p-2 rounded transition-colors ${
+                  alignment === "center"
+                    ? "bg-primary text-white"
+                    : "hover:bg-surface-soft"
+                }`}
+                title="Align center"
+              >
+                <AlignCenter className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setAlignment("right")}
+                className={`p-2 rounded transition-colors ${
+                  alignment === "right"
+                    ? "bg-primary text-white"
+                    : "hover:bg-surface-soft"
+                }`}
+                title="Align right"
+              >
+                <AlignRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Category & Priority */}
+          <div className="flex gap-3">
+            {/* Category Select */}
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-border bg-white text-sm outline-none focus:border-primary transition-colors"
+            >
+              {categories.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            {/* Priority Select */}
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-border bg-white text-sm outline-none focus:border-primary transition-colors"
+            >
+              {priorities.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            {/* Action Buttons */}
+            <div className="flex gap-2 ml-auto">
+              <button
+                onClick={() => {
+                  setActive(false);
+                  setTitle("");
+                  setContent("");
+                }}
+                className="px-3 py-2 rounded-lg border border-border text-text-sub hover:bg-surface-soft transition-colors text-sm"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleSubmit}
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-secondary text-white font-medium text-sm hover:shadow-md transition-shadow"
+              >
+                Add
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

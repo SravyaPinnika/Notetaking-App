@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "@fontsource-variable/lexend";
+
+:root {
+  --bg: #F2EAE0;
+  --primary: #9B8EC7;
+  --secondary: #BDA6CE;
+  --tertiary: #B4D3D9;
+  --surface: #FFFFFF;
+  --surface-soft: #F8F6F3;
+  --border: #E4E3DF;
+  --text-main: #1A1C1E;
+  --text-sub: #6B6B6B;
+}
+
+* {
+  @apply transition-all duration-200;
+}
+
+body {
+  margin: 0;
+  font-family: "Lexend Variable", sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary);
+}
+
+/* Custom Selection */
+::selection {
+  background-color: var(--primary);
+  color: white;
+}
+
+/* Utilities */
+.editorial-shadow {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.editorial-shadow:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Button styles */
+button {
+  @apply focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-0;
+}
+
+/* Input focus states */
+input:focus,
+textarea:focus,
+select:focus {
+  @apply ring-0;
+}
+
+/* Smooth animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.3s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  main {
+    @apply grid-cols-1;
+  }
+
+  aside {
+    @apply col-span-1;
+  }
+
+  section {
+    @apply col-span-1;
+  }
+}
