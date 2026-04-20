@@ -1,12 +1,11 @@
-import './App.css'
+import Home from "./pages/Home";
 
 function App() {
-
   return (
-    <h1 className="text-3xl font-bold text-red-500">
-      Hello Tailwind
-    </h1>
-  )
+    <div className="bg-bg min-h-screen">
+      <Home />
+    </div>
+  );
 }
 
-export default App
+export default App;
