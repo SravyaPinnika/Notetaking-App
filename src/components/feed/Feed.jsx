@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import NoteCard from "./NoteCard";
 import NoteInput from "./NoteInput";
 import { Pin } from "lucide-react";
@@ -70,6 +70,19 @@ export default function Feed({
       timestamp: "3 days ago",
     },
   ]);
+  const [editingNote, setEditingNote] = useState(null);
+  // Load notes from localStorage (runs once)
+    useEffect(() => {
+      const savedNotes = localStorage.getItem("notes");
+      if (savedNotes) {
+        setNotes(JSON.parse(savedNotes));
+      }
+    }, []);
+
+    // Save notes whenever notes change
+    useEffect(() => {
+      localStorage.setItem("notes", JSON.stringify(notes));
+    }, [notes]);
 
   // Filter and sort notes
   const filteredAndSortedNotes = useMemo(() => {
@@ -113,29 +126,43 @@ export default function Feed({
     const newNote = {
       id: Date.now(),
       ...noteData,
+      category: activeCategory || noteData.category,
+      priority: activePriority || noteData.priority,
       isPinned: false,
-      timestamp: "just now",
+      timestamp: new Date().toLocaleString(),
     };
-    setNotes([newNote, ...notes]);
+    setNotes((prev) => [newNote, ...prev]);
   };
 
   const handlePin = (id) => {
-    setNotes(
-      notes.map((note) =>
+    setNotes((prev) =>
+      prev.map((note) =>
         note.id === id ? { ...note, isPinned: !note.isPinned } : note
       )
     );
   };
 
   const handleDelete = (id) => {
-    setNotes(notes.filter((note) => note.id !== id));
+    setNotes((prev) => prev.filter((note) => note.id !== id));
   };
+
+  const handleUpdateNote = (updatedNote) => {
+    setNotes((prev) =>
+      prev.map((note) =>
+        note.id === updatedNote.id ? { ...note, ...updatedNote } : note
+      )
+    );
+    setEditingNote(null); // close edit mode
+  };
+
 
   return (
     <div className="flex flex-col gap-8">
       {/* Note Input */}
       <NoteInput
         onSubmit={handleAddNote}
+        onUpdate={handleUpdateNote}   // ⭐ ADD
+        editingNote={editingNote} 
         selectedCategory={activeCategory}
         selectedPriority={activePriority}
       />
@@ -156,6 +183,7 @@ export default function Feed({
                 {...note}
                 onPin={handlePin}
                 onDelete={handleDelete}
+                onEdit={setEditingNote}
               />
             ))}
           </div>
@@ -170,7 +198,7 @@ export default function Feed({
               Recent Feed
             </h2>
           )}
-          <div className="columns-2 gap-6 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {unpinnedNotes.map((note) => (
               <NoteCard
                 key={note.id}

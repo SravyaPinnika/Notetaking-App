@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Bold,
   Italic,
@@ -6,12 +6,14 @@ import {
   AlignLeft,
   AlignCenter,
   AlignRight,
-  Type,
   X,
+  Plus
 } from "lucide-react";
 
 export default function NoteInput({
   onSubmit,
+  onUpdate,
+  editingNote,
   selectedCategory,
   selectedPriority,
 }) {
@@ -26,11 +28,49 @@ export default function NoteInput({
   const [fontSize, setFontSize] = useState("sm");
   const [alignment, setAlignment] = useState("left");
 
+  useEffect(() => {
+    if (selectedCategory) setCategory(selectedCategory);
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    if (selectedPriority) setPriority(selectedPriority);
+  }, [selectedPriority]);
+
+  useEffect(() => {
+    if (editingNote) {
+      setActive(true);
+
+      setTitle(editingNote.title);
+      setContent(editingNote.content);
+      setCategory(editingNote.category);
+      setPriority(editingNote.priority);
+
+      // restore styles (optional but good)
+      if (editingNote.style) {
+        setIsBold(editingNote.style.fontWeight === "bold");
+        setIsItalic(editingNote.style.fontStyle === "italic");
+        setIsUnderline(editingNote.style.textDecoration === "underline");
+        setAlignment(editingNote.style.textAlign || "left");
+        setFontSize(editingNote.style.fontSize || "sm");
+      }
+    }
+  }, [editingNote]);
+  useEffect(() => {
+    if (editingNote) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [editingNote]);
+  useEffect(() => {
+    if (!editingNote) {
+      resetForm();
+    }
+  }, [editingNote]);
+
   const categories = [
-    { id: "personal", label: "Personal" },
-    { id: "work", label: "Work" },
-    { id: "house", label: "House" },
-    { id: "financial", label: "Financial" },
+      { id: "personal", label: "Personal" },
+      { id: "work", label: "Work" },
+      { id: "house", label: "House" },
+      { id: "financial", label: "Financial" },
   ];
 
   const priorities = [
@@ -47,13 +87,21 @@ export default function NoteInput({
 
   const handleSubmit = () => {
     if (title.trim() || content.trim()) {
-      onSubmit?.({
+      const noteData = {
+        id: editingNote?.id,
         title: title.trim() || "Untitled",
         content: content.trim(),
         category,
         priority,
-      });
-      setTitle("");
+        style: {
+          fontWeight: isBold ? "bold" : "normal",
+          fontStyle: isItalic ? "italic" : "normal",
+          textDecoration: isUnderline ? "underline" : "none",
+          textAlign: alignment,
+          fontSize,
+        },
+      };
+      /*setTitle("");
       setContent("");
       setActive(false);
       setCategory(selectedCategory || "personal");
@@ -63,9 +111,28 @@ export default function NoteInput({
       setIsUnderline(false);
       setFontSize("sm");
       setAlignment("left");
+      */
+    if (editingNote) {
+      onUpdate?.(noteData);   // EDIT
+    } else {
+      onSubmit?.(noteData);   // CREATE
+    }
+
+    //resetForm(); // cleaner
     }
   };
-
+  const resetForm = () => {
+    setTitle("");
+    setContent("");
+    setCategory(selectedCategory || "personal");
+    setPriority(selectedPriority || "moderate");
+    setIsBold(false);
+    setIsItalic(false);
+    setIsUnderline(false);
+    setFontSize("sm");
+    setAlignment("left");
+    setActive(false);
+  };
   return (
     <div className="bg-white border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
       {/* Main Input */}
@@ -85,7 +152,11 @@ export default function NoteInput({
             placeholder="Add more details here..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className="w-full bg-transparent outline-none text-sm mt-2 resize-none h-20 placeholder-text-sub"
+            onInput={(e) => {
+              e.target.style.height = "auto";
+              e.target.style.height = e.target.scrollHeight + "px";
+            }}
+            className="w-full bg-transparent outline-none text-sm mt-2 resize-none placeholder-text-sub"
           />
         )}
       </div>
@@ -212,20 +283,16 @@ export default function NoteInput({
             {/* Action Buttons */}
             <div className="flex gap-2 ml-auto">
               <button
-                onClick={() => {
-                  setActive(false);
-                  setTitle("");
-                  setContent("");
-                }}
+                onClick={resetForm}
                 className="px-3 py-2 rounded-lg border border-border text-text-sub hover:bg-surface-soft transition-colors text-sm"
               >
                 <X className="w-4 h-4" />
               </button>
               <button
                 onClick={handleSubmit}
-                className="px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-secondary text-white font-medium text-sm hover:shadow-md transition-shadow"
+                className="p-3 rounded-full bg-[#F5F5DC] text-gray-800 shadow-md hover:scale-105 transition flex items-center justify-center"
               >
-                Add
+                {editingNote ? "Update" : <Plus className="w-6 h-6" />}
               </button>
             </div>
           </div>

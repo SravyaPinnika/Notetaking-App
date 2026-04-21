@@ -8,8 +8,10 @@ export default function NoteCard({
   priority,
   isPinned,
   timestamp,
+  style,
   onPin,
   onDelete,
+  onEdit,
 }) {
   const colors = {
     personal: { bg: "#E8F3F1", accent: "#6FAFA7", border: "#C1E5E0" },
@@ -61,14 +63,48 @@ export default function NoteCard({
       <h3 className="font-semibold text-sm mt-2 line-clamp-2">{title}</h3>
 
       {/* Content Preview */}
-      <p className="text-xs text-text-sub mt-2 line-clamp-3">{content}</p>
-
+        <p
+          className="mt-2 line-clamp-3"
+          style={{
+            fontWeight: style?.fontWeight || "normal",
+            fontStyle: style?.fontStyle || "normal",
+            textDecoration: style?.textDecoration || "none",
+            textAlign: style?.textAlign || "left",
+            fontSize:
+              style?.fontSize === "lg"
+                ? "16px"
+                : style?.fontSize === "base"
+                ? "14px"
+                : "12px",
+          }}
+        >
+          {content}
+        </p>
+      
       {/* Footer */}
       <div className="flex items-center justify-between mt-3 text-[10px] text-text-sub">
         <span>{timestamp}</span>
 
         {/* Action Buttons */}
         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+           {/* EDIT BUTTON ⭐ */}
+          <button
+            onClick={() =>
+              onEdit?.({
+                id,
+                title,
+                content,
+                category,
+                priority,
+                isPinned,
+                style,
+              })
+            }
+            className="p-1 hover:bg-white/50 rounded-md transition-colors"
+            title="Edit"
+          >
+            ✏️
+          </button>
           <button
             onClick={() => onPin?.(id)}
             className="p-1 hover:bg-white/50 rounded-md transition-colors"
