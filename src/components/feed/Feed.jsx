@@ -8,6 +8,10 @@ export default function Feed({
   activePriority,
   sortBy,
   filterCategory,
+  searchQuery,
+  selectedCategories,
+  selectedPriorities,
+  timeFilter,
 }) {
   const [notes, setNotes] = useState([
     {
@@ -75,17 +79,42 @@ export default function Feed({
   const filteredAndSortedNotes = useMemo(() => {
     let filtered = notes;
 
-    // Filter by active category or priority
+    // ✅ BASE CONTEXT (Sidebar)
     if (activeCategory) {
-      filtered = filtered.filter((note) => note.category === activeCategory);
-    }
-    if (activePriority) {
-      filtered = filtered.filter((note) => note.priority === activePriority);
+        filtered = filtered.filter((note) => note.category === activeCategory);
     }
 
-    // Filter by category from right panel
-    if (filterCategory) {
-      filtered = filtered.filter((note) => note.category === filterCategory);
+    if (activePriority) {
+        filtered = filtered.filter((note) => note.priority === activePriority);
+    }
+
+    // ✅ TEMP FILTERS (Right Panel)
+    if (selectedCategories?.length > 0) {
+        filtered = filtered.filter((note) =>
+            selectedCategories.includes(note.category)
+        );
+    }
+
+    if (selectedPriorities?.length > 0) {
+        filtered = filtered.filter((note) =>
+            selectedPriorities.includes(note.priority)
+        );
+    }
+
+    // ✅ SEARCH
+    if (searchQuery?.trim()) {
+        filtered = filtered.filter((note) =>
+            (note.title + " " + note.content)
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase())
+        );
+    }
+
+    // ✅ TIME
+    if (timeFilter === "recent") {
+        filtered = filtered.filter((note) =>
+            note.timestamp.includes("hours") || note.timestamp === "just now"
+        );
     }
 
     // Sort
@@ -104,7 +133,7 @@ export default function Feed({
     }
 
     return sorted;
-  }, [notes, activeCategory, activePriority, sortBy, filterCategory]);
+  }, [notes, activeCategory, activePriority, sortBy, filterCategory, searchQuery, timeFilter, selectedCategories, selectedPriorities]);
 
   const pinnedNotes = filteredAndSortedNotes.filter((note) => note.isPinned);
   const unpinnedNotes = filteredAndSortedNotes.filter((note) => !note.isPinned);
@@ -170,7 +199,7 @@ export default function Feed({
               Recent Feed
             </h2>
           )}
-          <div className="columns-2 gap-6 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {unpinnedNotes.map((note) => (
               <NoteCard
                 key={note.id}

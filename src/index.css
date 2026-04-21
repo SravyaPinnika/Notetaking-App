@@ -1,20 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/lexend";
 
-:root {
-  --bg: #F2EAE0;
 
-  --primary: #9B8EC7;
-  --secondary: #BDA6CE;
-  --tertiary: #B4D3D9;
-
-  --surface: #FFFFFF;
-  --surface-soft: #F8F6F3;
-  --border: #E4E3DF;
-
-  --text-main: #1A1C1E;
-  --text-sub: #6B6B6B;
-}
 
 body {
   margin: 0;

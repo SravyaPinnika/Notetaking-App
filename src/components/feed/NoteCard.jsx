@@ -27,6 +27,9 @@ export default function NoteCard({
   const c = colors[category];
   const intensity = priorityIntensity[priority] || 0.6;
 
+  const stripWidth =
+    priority === "high" ? 4 : priority === "moderate" ? 3 : 1;
+
   // Apply intensity to the accent color
   const adjustedBg = `${c.bg}${Math.round(intensity * 100)
     .toString(16)
@@ -34,13 +37,23 @@ export default function NoteCard({
 
   return (
     <div
-      className="group p-5 rounded-xl border-2 hover:shadow-md transition-all duration-200 hover:-translate-y-1 relative overflow-hidden"
+      className="group p-5 rounded-xl border-2 hover:shadow-lg transition-all duration-200 hover:-translate-y-1 relative overflow-hidden shadow-md"
       style={{
-        backgroundColor: c.bg,
+        backgroundColor: "rgb(var(--color-surface))",
         borderColor: c.border,
-        opacity: 0.7 + intensity * 0.3, // Priority affects opacity too
+        borderLeft: `${stripWidth}px solid ${c.accent}`,
+        boxShadow: `inset ${stripWidth}px 0 ${stripWidth * 2}px -${stripWidth}px ${c.accent}`,
       }}
     >
+      {isPinned && (
+        <div className="absolute top-2 right-2">
+          <Pin
+            className="w-4 h-4 drop-shadow-sm"
+            fill={c.accent}
+            stroke={c.accent}
+          />
+        </div>
+      )}
       {/* Category Badge */}
       <div className="flex items-center justify-between mb-2">
         <span
@@ -49,19 +62,16 @@ export default function NoteCard({
         >
           {category}
         </span>
-
-        {/* Priority Indicator */}
-        <div
-          className="w-2 h-2 rounded-full"
-          style={{ backgroundColor: c.accent, opacity: intensity }}
-        />
       </div>
 
       {/* Title */}
       <h3 className="font-semibold text-sm mt-2 line-clamp-2">{title}</h3>
 
       {/* Content Preview */}
-      <p className="text-xs text-text-sub mt-2 line-clamp-3">{content}</p>
+      <div
+        className="text-xs text-text-sub mt-2 line-clamp-3"
+        dangerouslySetInnerHTML={{ __html: content || "" }}
+      />
 
       {/* Footer */}
       <div className="flex items-center justify-between mt-3 text-[10px] text-text-sub">

@@ -9,10 +9,22 @@ export default function Home() {
   const [activePriority, setActivePriority] = useState(null);
   const [sortBy, setSortBy] = useState("recent");
   const [filterCategory, setFilterCategory] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilters, setActiveFilters] = useState({
+    category: false,
+    priority: false,
+    time: false,
+  });
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [selectedPriorities, setSelectedPriorities] = useState([]);
+  const [timeFilter, setTimeFilter] = useState(null);
 
   return (
     <>
-      <Navbar />
+      <Navbar 
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+      />
 
       <main className="pt-24 px-8 grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-12">
         <aside className="col-span-3">
@@ -24,12 +36,16 @@ export default function Home() {
           />
         </aside>
 
-        <section className="col-span-6">
+        <section className="col-span-6 bg-surface-container rounded-2xl p-6 shadow-md">
           <Feed
             activeCategory={activeCategory}
             activePriority={activePriority}
             sortBy={sortBy}
             filterCategory={filterCategory}
+            searchQuery={searchQuery}
+            selectedCategories={selectedCategories}
+            selectedPriorities={selectedPriorities}
+            timeFilter={timeFilter}
           />
         </section>
 
@@ -37,6 +53,14 @@ export default function Home() {
           <RightPanel
             onSortChange={setSortBy}
             onFilterChange={setFilterCategory}
+            activeFilters={activeFilters}
+            setActiveFilters={setActiveFilters}
+            selectedCategories={selectedCategories}
+            setSelectedCategories={setSelectedCategories}
+            selectedPriorities={selectedPriorities}
+            setSelectedPriorities={setSelectedPriorities}
+            timeFilter={timeFilter}
+            setTimeFilter={setTimeFilter}
           />
         </aside>
       </main>

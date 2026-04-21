@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import Placeholder from "@tiptap/extension-placeholder";
 import {
   Bold,
   Italic,
@@ -6,9 +7,13 @@ import {
   AlignLeft,
   AlignCenter,
   AlignRight,
-  Type,
   X,
 } from "lucide-react";
+
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import UnderlineExt from "@tiptap/extension-underline";
+import TextAlign from "@tiptap/extension-text-align";
 
 export default function NoteInput({
   onSubmit,
@@ -17,14 +22,38 @@ export default function NoteInput({
 }) {
   const [active, setActive] = useState(false);
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
   const [category, setCategory] = useState(selectedCategory || "personal");
   const [priority, setPriority] = useState(selectedPriority || "moderate");
-  const [isBold, setIsBold] = useState(false);
-  const [isItalic, setIsItalic] = useState(false);
-  const [isUnderline, setIsUnderline] = useState(false);
-  const [fontSize, setFontSize] = useState("sm");
-  const [alignment, setAlignment] = useState("left");
+
+  const cardRef = useRef(null);
+
+  // ✅ TipTap Editor (stable config)
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      UnderlineExt,
+      TextAlign.configure({
+        types: ["heading", "paragraph"],
+      }),
+      Placeholder.configure({
+        placeholder: "Add more details here...",
+        showOnlyWhenEditable: true,
+      }),
+    ],
+    content: "",
+  });
+
+  // Outside click collapse
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (cardRef.current && !cardRef.current.contains(e.target)) {
+        setActive(false);
+      }
+    }
+
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, []);
 
   const categories = [
     { id: "personal", label: "Personal" },
@@ -34,45 +63,47 @@ export default function NoteInput({
   ];
 
   const priorities = [
-    { id: "high", label: "High", color: "#9B8EC7" },
-    { id: "moderate", label: "Moderate", color: "#B4D3D9" },
-    { id: "low", label: "Low", color: "#E6A96B" },
+    { id: "high", label: "High" },
+    { id: "moderate", label: "Moderate" },
+    { id: "low", label: "Low" },
   ];
 
-  const fontSizes = [
-    { id: "sm", label: "S" },
-    { id: "base", label: "M" },
-    { id: "lg", label: "L" },
-  ];
-
+  // ✅ Submit
   const handleSubmit = () => {
-    if (title.trim() || content.trim()) {
+    if (!editor) return;
+
+    const content = editor.getHTML();
+
+    if (title.trim() || content.trim() !== "<p></p>") {
       onSubmit?.({
         title: title.trim() || "Untitled",
-        content: content.trim(),
+        content,
         category,
         priority,
       });
+
       setTitle("");
-      setContent("");
       setActive(false);
+      editor.commands.clearContent();
+
       setCategory(selectedCategory || "personal");
       setPriority(selectedPriority || "moderate");
-      setIsBold(false);
-      setIsItalic(false);
-      setIsUnderline(false);
-      setFontSize("sm");
-      setAlignment("left");
     }
   };
 
+  if (!editor) {
+    return <div className="p-4 text-sm">Loading editor...</div>;
+  }
+
   return (
-    <div className="bg-white border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-      {/* Main Input */}
-      <div
-        className="p-4 cursor-text"
-        onClick={() => setActive(true)}
-      >
+    <div
+      ref={cardRef}
+      className={`bg-surface rounded-lg overflow-hidden border border-outline-variant/30 transition-all duration-200 ${
+        active ? "shadow-lg" : "shadow-md hover:shadow-lg"
+      }`}
+    >
+      {/* Title */}
+      <div className="p-4 cursor-text" onClick={() => setActive(true)}>
         <input
           placeholder="Write a quick thought..."
           value={title}
@@ -80,101 +111,69 @@ export default function NoteInput({
           onFocus={() => setActive(true)}
           className="w-full bg-transparent outline-none font-semibold text-sm placeholder-text-sub"
         />
+
+        {/* Editor */}
         {active && (
-          <textarea
-            placeholder="Add more details here..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="w-full bg-transparent outline-none text-sm mt-2 resize-none h-20 placeholder-text-sub"
+          <EditorContent
+            editor={editor}
+            className="mt-2 text-sm min-h-[80px] outline-none prose-none"
           />
         )}
       </div>
 
       {/* Toolbar */}
       {active && (
-        <div className="border-t border-border bg-surface-soft px-4 py-3 space-y-3">
-          {/* Text Formatting */}
+        <div className="border-t border-outline-variant/20 bg-surface-container-low px-4 py-3 space-y-3">
+          {/* Formatting */}
           <div className="flex items-center gap-2">
-            <div className="flex gap-1 bg-white border border-border rounded-lg p-1">
+            <div className="flex gap-1 bg-surface border border-outline-variant/30 rounded-lg p-1 shadow-sm">
               <button
-                onClick={() => setIsBold(!isBold)}
-                className={`p-2 rounded transition-colors ${
-                  isBold ? "bg-primary text-white" : "hover:bg-surface-soft"
-                }`}
-                title="Bold"
+                onClick={() => editor.chain().focus().toggleBold().run()}
+                className="p-2 rounded hover:bg-surface-container-low"
               >
                 <Bold className="w-4 h-4" />
               </button>
+
               <button
-                onClick={() => setIsItalic(!isItalic)}
-                className={`p-2 rounded transition-colors ${
-                  isItalic ? "bg-primary text-white" : "hover:bg-surface-soft"
-                }`}
-                title="Italic"
+                onClick={() => editor.chain().focus().toggleItalic().run()}
+                className="p-2 rounded hover:bg-surface-container-low"
               >
                 <Italic className="w-4 h-4" />
               </button>
+
               <button
-                onClick={() => setIsUnderline(!isUnderline)}
-                className={`p-2 rounded transition-colors ${
-                  isUnderline ? "bg-primary text-white" : "hover:bg-surface-soft"
-                }`}
-                title="Underline"
+                onClick={() => editor.chain().focus().toggleUnderline().run()}
+                className="p-2 rounded hover:bg-surface-container-low"
               >
                 <Underline className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Font Size */}
-            <div className="flex gap-1 bg-white border border-border rounded-lg p-1 ml-2">
-              {fontSizes.map(({ id, label }) => (
-                <button
-                  key={id}
-                  onClick={() => setFontSize(id)}
-                  className={`px-3 py-2 rounded transition-colors text-xs font-semibold ${
-                    fontSize === id
-                      ? "bg-primary text-white"
-                      : "hover:bg-surface-soft"
-                  }`}
-                  title={`Font size ${label}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
             {/* Alignment */}
-            <div className="flex gap-1 bg-white border border-border rounded-lg p-1 ml-2">
+            <div className="flex gap-1 bg-surface border border-outline-variant/30 rounded-lg p-1 shadow-sm ml-2">
               <button
-                onClick={() => setAlignment("left")}
-                className={`p-2 rounded transition-colors ${
-                  alignment === "left"
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface-soft"
-                }`}
-                title="Align left"
+                onClick={() =>
+                  editor.chain().focus().setTextAlign("left").run()
+                }
+                className="p-2 rounded hover:bg-surface-container-low"
               >
                 <AlignLeft className="w-4 h-4" />
               </button>
+
               <button
-                onClick={() => setAlignment("center")}
-                className={`p-2 rounded transition-colors ${
-                  alignment === "center"
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface-soft"
-                }`}
-                title="Align center"
+                onClick={() =>
+                  editor.chain().focus().setTextAlign("center").run()
+                }
+                className="p-2 rounded hover:bg-surface-container-low"
               >
                 <AlignCenter className="w-4 h-4" />
               </button>
+
               <button
-                onClick={() => setAlignment("right")}
-                className={`p-2 rounded transition-colors ${
-                  alignment === "right"
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface-soft"
-                }`}
-                title="Align right"
+                onClick={() =>
+                  editor.chain().focus().setTextAlign("right").run()
+                }
+                className="p-2 rounded hover:bg-surface-container-low"
               >
                 <AlignRight className="w-4 h-4" />
               </button>
@@ -183,11 +182,10 @@ export default function NoteInput({
 
           {/* Category & Priority */}
           <div className="flex gap-3">
-            {/* Category Select */}
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-border bg-white text-sm outline-none focus:border-primary transition-colors"
+              className="px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface text-sm"
             >
               {categories.map(({ id, label }) => (
                 <option key={id} value={id}>
@@ -196,11 +194,10 @@ export default function NoteInput({
               ))}
             </select>
 
-            {/* Priority Select */}
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-border bg-white text-sm outline-none focus:border-primary transition-colors"
+              className="px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface text-sm"
             >
               {priorities.map(({ id, label }) => (
                 <option key={id} value={id}>
@@ -209,21 +206,22 @@ export default function NoteInput({
               ))}
             </select>
 
-            {/* Action Buttons */}
+            {/* Actions */}
             <div className="flex gap-2 ml-auto">
               <button
                 onClick={() => {
                   setActive(false);
                   setTitle("");
-                  setContent("");
+                  editor.commands.clearContent();
                 }}
-                className="px-3 py-2 rounded-lg border border-border text-text-sub hover:bg-surface-soft transition-colors text-sm"
+                className="px-3 py-2 rounded-lg border border-outline-variant/30 text-text-sub hover:bg-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
+
               <button
                 onClick={handleSubmit}
-                className="px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-secondary text-white font-medium text-sm hover:shadow-md transition-shadow"
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-primary to-secondary text-white text-sm shadow-md hover:shadow-lg"
               >
                 Add
               </button>

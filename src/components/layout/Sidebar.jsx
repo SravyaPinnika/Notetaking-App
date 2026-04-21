@@ -18,7 +18,7 @@ export default function Sidebar({ activeCategory, activePriority, onCategoryChan
   return (
     <div className="h-[calc(100vh-8rem)] sticky top-24 flex flex-col gap-6">
       {/* Home */}
-      <div className="bg-white border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
+      <div className="bg-surface-container-low rounded-lg p-4 shadow-sm border border-outline-variant/30">
         <button
           onClick={() => {
             onCategoryChange(null);
@@ -26,8 +26,8 @@ export default function Sidebar({ activeCategory, activePriority, onCategoryChan
           }}
           className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
             !activeCategory && !activePriority
-              ? "bg-primary/15 text-primary"
-              : "text-text-main hover:bg-surface-soft"
+              ? "bg-primary/15 text-primary font-medium"
+              : "text-text-main hover:bg-surface-container-low"
           }`}
         >
           <Home className="w-5 h-5" />
@@ -36,7 +36,7 @@ export default function Sidebar({ activeCategory, activePriority, onCategoryChan
       </div>
 
       {/* Categories */}
-      <div className="bg-white border border-border rounded-xl p-4 shadow-sm">
+      <div className="bg-surface rounded-lg p-4 shadow-md border border-outline-variant/30">
         <p className="text-xs uppercase font-semibold text-text-sub mb-3 px-2">Categories</p>
         <div className="space-y-2">
           {categories.map(({ id, label, icon: Icon, color }) => (
@@ -46,7 +46,7 @@ export default function Sidebar({ activeCategory, activePriority, onCategoryChan
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-sm capitalize ${
                 activeCategory === id
                   ? "bg-primary/15 text-primary font-medium"
-                  : "text-text-main hover:bg-surface-soft"
+                  : "text-text-main hover:bg-surface-container-low"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -57,30 +57,27 @@ export default function Sidebar({ activeCategory, activePriority, onCategoryChan
       </div>
 
       {/* Priorities */}
-      <div className="space-y-2">
+      <div className="bg-surface rounded-lg p-4 shadow-md border border-outline-variant/30">
         <p className="text-xs uppercase font-semibold text-text-sub px-2">Priorities</p>
-        {priorities.map(({ id, label, color, bg }) => (
-          <button
-            key={id}
-            onClick={() => onPriorityChange(id)}
-            className={`w-full p-3 rounded-lg border-2 transition-all text-sm font-medium text-left ${
-              activePriority === id
-                ? "shadow-sm scale-105"
-                : "border-border hover:border-primary/30"
-            }`}
-            style={{
-              backgroundColor: activePriority === id ? bg : "transparent",
-              color: activePriority === id ? color : "inherit",
-              borderColor: activePriority === id ? color : "currentColor",
-            }}
-          >
-            {label}
-          </button>
-        ))}
+        <div className="space-y-2">
+          {priorities.map(({ id, label }) => (
+            <button
+                key={id}
+                onClick={() => onPriorityChange(id)}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-sm ${
+                activePriority === id
+                    ? "bg-primary/15 text-primary font-medium"
+                    : "text-text-main hover:bg-surface-container-low"
+                }`}
+            >
+                {label}
+            </button>
+            ))}
+        </div>
       </div>
 
       {/* New Entry Button */}
-      <button className="w-full bg-gradient-to-r from-primary to-secondary text-white font-semibold py-3 rounded-xl hover:shadow-lg transition-shadow flex items-center justify-center gap-2 mt-auto">
+      <button className="w-full bg-gradient-to-r from-primary to-secondary text-white font-semibold py-3 rounded-lg hover:shadow-lg active:shadow-md transition-all duration-200 flex items-center justify-center gap-2 mt-auto shadow-md">
         <span>+</span>
         New Entry
       </button>
